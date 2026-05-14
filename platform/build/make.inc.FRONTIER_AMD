@@ -1,0 +1,39 @@
+#----------------------------------------------------------
+# Cray (frontier.olcf.ornl.gov) [GPU nodes]
+#
+# - 7*2*4 CPU cores (AMD Epyc) + 4x2 GPUs (MI250X)
+#----------------------------------------------------------
+
+IDENTITY="ORNL Frontier AMD Flang"
+CORES_PER_NODE=56
+NUMAS_PER_NODE=8
+
+# Fortran 90/95 compiler
+FC = amdflang -module-dir ${GACODE_ROOT}/modules ${CRAY_MPICH_INC} 
+
+# Fortran 77 compiler
+F77 = ${FC} 
+
+# Compiler options/flags
+ifneq ($(GACODE_OMPGPU),1)
+FACC   =-hacc -DHIPGPU -DGACODE_GPU_AMD -I${HIPFORT_DIR}/include/hipfort/amdgcn -hacc_model=auto_async_none:no_fast_addr:no_deep_copy
+else
+FACC = -DOMPGPU -DHIPGPU -DGACODE_GPU_AMD -I${HIPFORT_DIR}/include/hipfort/amdgcn
+endif
+FOMP   =-fopenmp --offload-arch=gfx90a
+FMATH  =-fdefault-real-8 -fdefault-double-8
+FOPT   =-O3 -fstack-arrays
+FDEBUG =-O1 -g
+F2PY   = f2py --fcompiler=pg
+
+# System math libraries
+LMATH=-L${HIPFORT_DIR}/lib -L${ROCM_PATH}/lib \
+      -lhipfort-amdgcn -lhipfft -lamdhip64 ${CRAY_MPICH_LIB} \
+      -L${OLCF_AMDLIBFLAME_ROOT}/lib -L${OLCF_AMDBLIS_ROOT}/lib -lflame -lblis
+
+# NetCDF
+NETCDF=-L${NETCDF_DIR}/lib -lnetcdff -lnetcdf
+NETCDF_INC = ${NETCDF_DIR}/include
+
+# Archive 
+ARCH = ar cr
