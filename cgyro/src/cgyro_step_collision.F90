@@ -397,7 +397,7 @@ subroutine cgyro_calc_collision_gpu_fp32(nj_loc,cmat_gpu)
 #if defined(OMPGPU)
 !$omp target teams distribute parallel do simd collapse(4) &
 !$omp&         private(b_re,b_im,cval,ivp,iv) firstprivate(nproc,nj_loc,nv,n_sim,vcount) &
-!$omp&         private(k,ic,j,ic_loc,ism) is_device_ptr(cmat_gpu)
+!$omp&         private(k,ic,j,ic_loc,ism) 
 #else
 !$acc parallel loop collapse(4) gang vector &
 !$acc& private(b_re,b_im,cval,ivp,iv) firstprivate(nproc,nj_loc,nv,n_sim,vcount) &
@@ -454,7 +454,7 @@ subroutine cgyro_calc_collision_gpu_fp64(nj_loc,cmat_gpu)
 #if defined(OMPGPU)
 !$omp target teams distribute parallel do simd collapse(4) &
 !$omp&         private(b_re,b_im,cval,ivp,iv) firstprivate(nproc,nj_loc,nv,n_sim,vcount) &
-!$omp&         private(k,ic,j,ic_loc,ism) is_device_ptr(cmat_gpu)
+!$omp&         private(k,ic,j,ic_loc,ism) 
 #else
 !$acc parallel loop collapse(4) gang vector &
 !$acc& private(b_re,b_im,cval,ivp,iv) firstprivate(nproc,nj_loc,nv,n_sim,vcount) &
